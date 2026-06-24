@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@pingme/core": "workspace:*",
     "commander": "^15.0.0"
   },
   "devDependencies": {

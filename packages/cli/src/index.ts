@@ -1,14 +1,7 @@
 import { Command } from "commander";
+import { sendTelegramMessage } from "@pingme/core";
 
 const program = new Command();
-
-type TelegramResponse = {
-  ok: boolean;
-  result?: {
-    message_id?: string;
-  };
-  description?: string;
-};
 
 program
   .name("pingme")
@@ -34,39 +27,21 @@ program
       process.exit(1);
     }
 
-    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+    try {
+      const result = await sendTelegramMessage({
+        botToken,
+        chatId,
+        message,
+      });
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: message,
-      }),
-    });
-
-    const data: TelegramResponse = await response.json();
-
-    if (!data.ok || !response.ok) {
-      console.error(
-        "Telegram API Error:",
-        data.description || response.statusText,
+      console.log(
+        `Sent Telegram message to chat ${result.chatId} with message Id ${result.messageId}`,
       );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.log(`Telegram API request failed: ${detail}`);
       process.exit(1);
     }
-
-    const messageId = data.result?.message_id;
-
-    if (!messageId) {
-      console.error("Message ID not found");
-      process.exit(1);
-    }
-
-    console.log(
-      `Sent Telegram message to chat ${chatId} with message ID ${messageId}`,
-    );
   });
 
 program.parseAsync(process.argv);
